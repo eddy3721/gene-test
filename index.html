@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>生物合成原型</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    margin: 0;
+    background: #1a1a1f;
+    color: #e4e4e8;
+    font-size: 14px;
+  }
+  h1 { margin: 0 0 16px; font-size: 20px; color: #c4a8ff; }
+  h2 { margin: 0 0 12px; font-size: 16px; color: #8ab4f8; border-bottom: 1px solid #333; padding-bottom: 6px; }
+  h3 { margin: 12px 0 6px; font-size: 13px; color: #888; font-weight: normal; }
+
+  .container { padding: 16px; max-width: 1600px; margin: 0 auto; }
+  .panels {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.5fr;
+    gap: 16px;
+  }
+  @media (max-width: 1100px) {
+    .panels { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: #23232a;
+    border: 1px solid #2e2e36;
+    border-radius: 6px;
+    padding: 14px;
+  }
+  @media (min-width: 1101px) {
+    .panel { max-height: calc(100vh - 80px); overflow-y: auto; }
+  }
+
+  .mat-section { margin-bottom: 12px; }
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 6px;
+  }
+  .mat-card {
+    background: #2e2e38;
+    border: 1px solid #3a3a44;
+    color: #ddd;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    transition: background 0.1s;
+  }
+  .mat-card:hover { background: #3a3a48; border-color: #6a6acc; }
+  .mat-name { font-size: 12px; margin-bottom: 2px; }
+  .mat-chaos { font-size: 10px; color: #999; }
+
+  .slot-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 8px;
+    background: #2a2a32;
+    border-radius: 3px;
+    margin-bottom: 4px;
+  }
+  .slot-name { font-size: 13px; }
+  .slot-count { color: #c4a8ff; font-weight: bold; }
+  .slot-row button {
+    width: 26px; height: 26px;
+    background: #3a3a48;
+    border: none;
+    color: #ddd;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .slot-row button:hover { background: #4a4a58; }
+  .empty { color: #666; font-style: italic; padding: 12px; text-align: center; }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .actions button {
+    padding: 8px 14px;
+    background: #3a3a48;
+    border: 1px solid #4a4a58;
+    color: #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .actions button:hover { background: #4a4a58; }
+  #btn-synthesize { background: #5a3a8a; border-color: #7a5aaa; }
+  #btn-synthesize:hover { background: #6a4a9a; }
+  #btn-stress { background: #8a5a3a; border-color: #aa7a5a; }
+  #btn-stress:hover { background: #9a6a4a; }
+
+  #result {
+    background: #16161c;
+    padding: 12px;
+    border-radius: 4px;
+    font-family: "Consolas", "Menlo", monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    color: #c4d4e8;
+    margin: 0;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>生物合成原型 - MVP</h1>
+  <div class="panels">
+    <div class="panel">
+      <h2>素材庫 (點擊加入)</h2>
+      <div id="materials"></div>
+    </div>
+    <div class="panel">
+      <h2>合成槽 (<span id="slot-count">0</span> / 20)</h2>
+      <div id="slots"></div>
+      <div class="actions">
+        <button id="btn-synthesize">合成</button>
+        <button id="btn-random">隨機 20 個</button>
+        <button id="btn-clear">清空</button>
+        <button id="btn-stress">壓力測試 ×10000</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>結果</h2>
+      <pre id="result"></pre>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
