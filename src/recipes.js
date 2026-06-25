@@ -38,7 +38,7 @@ export const RECIPES = [
       return (
         countOf(mats, "moonlight_grass") === 7 &&
         countOf(mats, "pure_iron_ore") === 5 &&
-        countOf(mats, "demon_blood") === 8
+        countOf(mats, "swamp_blood") === 8
       );
     },
     apply(creature) {
@@ -60,10 +60,10 @@ export const RECIPES = [
     priority: 400,
     chaos_cost: 25,
     trait: {
-      name: "真祖血脈",
-      skills: ["不滅之軀", "鮮血支配"],
+      name: "深淵血脈",
+      skills: ["不朽軀殼", "深淵汲取"],
       stats_bonus: { atk: 15, hp: 30 },
-      text_tags: ["真祖", "貴族"],
+      text_tags: ["深淵", "古老"],
     },
     check(mats) {
       if (countOf(mats, "vampire_fang") < 1) return false;
@@ -73,7 +73,7 @@ export const RECIPES = [
         const tagVal = m.data.tags?.["黑暗"] || 0;
         darkOthers += tagVal * stackSumMultiplier(m.count);
       }
-      return darkOthers >= 35;
+      return darkOthers >= 25;
     },
   },
 
@@ -90,31 +90,92 @@ export const RECIPES = [
       text_tags: ["蒸汽", "構造"],
     },
     check(_, totals) {
-      return (totals.tags["水"] || 0) >= 30 && (totals.tags["火"] || 0) >= 30;
+      return (totals.tags["水"] || 0) >= 22 && (totals.tags["火"] || 0) >= 22;
     },
   },
 
   {
-    id: "dragon_hunter_instinct",
+    id: "forest_lord",
     kind: "trait",
-    type: "PvP 仇恨",
-    priority: 600,
-    chaos_cost: 20,
+    type: "棲息共鳴",
+    priority: 450,
+    chaos_cost: 15,
     trait: {
-      name: "弒龍本能",
-      skills: ["弒龍之牙"],
-      stats_bonus: { atk: 12 },
-      text_tags: ["仇恨", "獵手"],
+      name: "林地之主",
+      skills: ["林中潛行", "翠葉迴響"],
+      stats_bonus: { hp: 25, mp: 15 },
+      text_tags: ["林地", "翠綠"],
     },
-    check(mats, totals) {
-      const fragCount = countOf(mats, "marked_dragon_scale");
-      if (fragCount < 1) return false;
-      return (totals.tags["野獸"] || 0) >= 30;
+    check(_, totals) {
+      return (totals.tags["林地"] || 0) >= 20;
     },
-    customApply(creature, ctx) {
-      const frag = ctx.materialList.find((m) => m.id === "marked_dragon_scale");
-      const target = frag?.data?.pvp_target || "未知玩家";
-      creature.passives.push(`對 [${target}] 的龍族生物增傷 50%`);
+  },
+
+  {
+    id: "predator_instinct",
+    kind: "trait",
+    type: "食物鏈",
+    priority: 420,
+    chaos_cost: 12,
+    trait: {
+      name: "掠食者本能",
+      skills: ["致命撲擊"],
+      stats_bonus: { atk: 20 },
+      text_tags: ["掠食", "凶猛"],
+    },
+    check(_, totals) {
+      return (totals.tags["肉食"] || 0) >= 18;
+    },
+  },
+
+  {
+    id: "swamp_overlord",
+    kind: "trait",
+    type: "棲息共鳴",
+    priority: 430,
+    chaos_cost: 10,
+    trait: {
+      name: "沼澤之王",
+      skills: ["瘴氣彌漫", "腐爛之觸"],
+      stats_bonus: { hp: 15, mp: 15 },
+      text_tags: ["沼澤", "瘴氣"],
+    },
+    check(_, totals) {
+      return (totals.tags["沼澤"] || 0) >= 15;
+    },
+  },
+
+  {
+    id: "hive_mind",
+    kind: "trait",
+    type: "行為共鳴",
+    priority: 440,
+    chaos_cost: 12,
+    trait: {
+      name: "群體共生",
+      skills: ["蜂群召喚", "群體意識"],
+      stats_bonus: { mp: 20, hp: 10 },
+      text_tags: ["群體", "蜂巢"],
+    },
+    check(_, totals) {
+      return (totals.tags["群體"] || 0) >= 15;
+    },
+  },
+
+  {
+    id: "titan_force",
+    kind: "trait",
+    type: "體型共鳴",
+    priority: 460,
+    chaos_cost: 18,
+    trait: {
+      name: "巨型壓制",
+      skills: ["大地踐踏"],
+      stats_bonus: { hp: 30, atk: 15 },
+      text_tags: ["巨型", "壓制"],
+    },
+    check(_, totals) {
+      return (totals.tags["巨型"] || 0) >= 12;
     },
   },
 ];
