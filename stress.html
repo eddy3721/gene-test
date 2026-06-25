@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>壓力測試視覺化</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    margin: 0;
+    background: #1a1a1f;
+    color: #e4e4e8;
+    font-size: 13px;
+  }
+  .container { padding: 16px; max-width: 1600px; margin: 0 auto; }
+  h1 { margin: 0 0 8px; font-size: 20px; color: #c4a8ff; }
+  .subtitle { color: #888; margin-bottom: 16px; font-size: 12px; }
+  .subtitle a { color: #8ab4f8; }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: #23232a;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .controls label { color: #aaa; }
+  .controls input, .controls select {
+    background: #2e2e38;
+    border: 1px solid #3a3a44;
+    color: #ddd;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font: inherit;
+  }
+  .controls button {
+    padding: 8px 16px;
+    background: #5a3a8a;
+    border: 1px solid #7a5aaa;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .controls button:hover { background: #6a4a9a; }
+  .controls button:disabled { background: #444; border-color: #555; cursor: wait; }
+  .meta { color: #888; margin-left: auto; font-size: 12px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #23232a;
+    border: 1px solid #2e2e36;
+    border-radius: 6px;
+    padding: 14px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: #8ab4f8;
+    border-bottom: 1px solid #333;
+    padding-bottom: 6px;
+  }
+  .card .summary {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .card .summary b { color: #ddd; }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #c4c4c8; font: 11px sans-serif; }
+  text.axis { fill: #888; font-size: 10px; }
+  text.label { fill: #aaa; font-size: 10px; }
+  text.value { fill: #fff; font-size: 11px; font-weight: bold; }
+  .grid-line { stroke: #2e2e36; stroke-width: 1; }
+
+  .empty {
+    color: #666;
+    text-align: center;
+    padding: 32px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>壓力測試視覺化</h1>
+  <div class="subtitle">主合成介面: <a href="/">index.html</a> ｜ 改完數值在此頁按「執行」即可重測</div>
+
+  <div class="controls">
+    <label>採樣模式
+      <select id="mode">
+        <option value="player" selected>模擬玩家 (推薦)</option>
+        <option value="random">均勻隨機 (舊行為)</option>
+      </select>
+    </label>
+    <label>樣本數
+      <select id="n">
+        <option value="1000">1,000</option>
+        <option value="10000" selected>10,000</option>
+        <option value="50000">50,000</option>
+      </select>
+    </label>
+    <label>Seed (空白為隨機)
+      <input id="seed" type="text" placeholder="例: 12345" size="10">
+    </label>
+    <button id="run">執行壓力測試</button>
+    <span class="meta" id="meta">尚未執行</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Chaos 分布 vs 崩壞率</h2>
+      <div class="summary" id="sum-chaos"></div>
+      <div id="chart-chaos"><div class="empty">執行測試後顯示</div></div>
+    </div>
+    <div class="card">
+      <h2>種族分布</h2>
+      <div class="summary" id="sum-race"></div>
+      <div id="chart-race"><div class="empty">執行測試後顯示</div></div>
+    </div>
+    <div class="card">
+      <h2>詞條 / 配方觸發</h2>
+      <div class="summary" id="sum-recipe"></div>
+      <div id="chart-recipe"><div class="empty">執行測試後顯示</div></div>
+    </div>
+    <div class="card">
+      <h2>數值分布 (atk / hp / mp)</h2>
+      <div class="summary" id="sum-stat"></div>
+      <div id="chart-stat"><div class="empty">執行測試後顯示</div></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/stress.js"></script>
+</body>
+</html>

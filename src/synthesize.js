@@ -2,6 +2,7 @@ import { MATERIALS } from "./materials.js";
 import { RECIPES } from "./recipes.js";
 import {
   BASE_RACES,
+  ELEMENT_SUBTAGS,
   RACE_PRIORITY,
   RACE_AFFINITY,
   GENE_THRESHOLDS,
@@ -9,7 +10,9 @@ import {
   STACK_TAIL,
   STAT_SOFT_CAP,
   STAT_OVERFLOW_RATE,
-  CHAOS_LIMIT,
+  CHAOS_THRESHOLD,
+  CHAOS_FULL,
+  CHAOS_MAX_PROB,
   MAX_TRAITS,
 } from "./races.js";
 
@@ -119,7 +122,6 @@ function applyTrait(creature, recipe, ctx) {
 // === 階段三: 常規多數決 (含 tie-break) ===
 
 function decideRace(totals) {
-  // 只考慮 5 種基礎種族 tag
   const raceScores = {};
   for (const r of BASE_RACES) raceScores[r] = totals.tags[r] || 0;
 
@@ -131,10 +133,10 @@ function decideRace(totals) {
     return { race: tied[0], reason: "majority", score: maxScore };
   }
 
-  // Tie-break 第一層: 副 tag 親和度
-  // 找出非種族的最高 tag
+  // Tie-break 第一層: 副 tag 親和度 (排除所有種族 tag)
+  const raceSet = new Set(BASE_RACES);
   const otherTags = Object.entries(totals.tags)
-    .filter(([k]) => !BASE_RACES.includes(k))
+    .filter(([k]) => !raceSet.has(k))
     .sort((a, b) => b[1] - a[1]);
 
   if (otherTags.length > 0) {
@@ -184,16 +186,28 @@ function resolveGenes(totals) {
   return { skills, flavors, gene_details: details };
 }
 
-// === 階段四: 混亂值崩潰 ===
+// === 階段四: 混亂值崩潰 (sigmoid 機率) ===
 
-function applyChaosPolicy(chaos, policy) {
-  if (policy === "bypass") return { effectiveChaos: 0, willCollapse: false };
-  if (policy === "absorb") {
-    const halved = chaos / 2;
-    return { effectiveChaos: halved, willCollapse: halved > CHAOS_LIMIT };
+export function collapseProbability(chaos) {
+  if (chaos <= CHAOS_THRESHOLD) return 0;
+  if (chaos >= CHAOS_FULL) return CHAOS_MAX_PROB;
+  const t = (chaos - CHAOS_THRESHOLD) / (CHAOS_FULL - CHAOS_THRESHOLD);
+  return t * CHAOS_MAX_PROB;
+}
+
+function applyChaosPolicy(chaos, policy, rng) {
+  if (policy === "bypass") {
+    return { effectiveChaos: 0, prob: 0, roll: null, willCollapse: false };
   }
-  // enforce (預設)
-  return { effectiveChaos: chaos, willCollapse: chaos > CHAOS_LIMIT };
+  const effective = policy === "absorb" ? chaos / 2 : chaos;
+  const prob = collapseProbability(effective);
+  const roll = rng();
+  return {
+    effectiveChaos: Math.round(effective),
+    prob: Number(prob.toFixed(4)),
+    roll: Number(roll.toFixed(4)),
+    willCollapse: roll < prob,
+  };
 }
 
 function applyCollapse(creature) {
@@ -249,7 +263,8 @@ function buildText(creature, totals) {
 
 // === 主流程 ===
 
-export function synthesize(materialIds) {
+export function synthesize(materialIds, options = {}) {
+  const rng = options.rng || Math.random;
   const materialList = groupByCount(materialIds);
   const totals = aggregate(materialList);
 
@@ -317,7 +332,7 @@ export function synthesize(materialIds) {
   // policy: 物種配方優先；無物種配方時用 "enforce". 詞條 chaos_cost 加總後再套 policy.
   const policy = speciesRecipe ? speciesRecipe.chaos_policy : "enforce";
   const totalChaosWithTraits = totals.chaos + traitChaosCost;
-  const chaosResult = applyChaosPolicy(totalChaosWithTraits, policy);
+  const chaosResult = applyChaosPolicy(totalChaosWithTraits, policy, rng);
   debug.chaos = {
     policy,
     base: totals.chaos,
